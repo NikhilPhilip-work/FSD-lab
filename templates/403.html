@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied | StayEase Hotel{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 text-danger fw-bold">403 - Access Denied</h1>
+    <p class="lead text-muted mt-3">
+        You do not have permission to view or modify this resource.
+    </p>
+    <a href="{% url 'bookings:home' %}" class="btn btn-primary mt-3">Return to Home</a>
+</div>
+{% endblock %}

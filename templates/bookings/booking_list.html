@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Bookings | StayEase Hotel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{% if user.is_staff %}All Bookings{% else %}My Bookings{% endif %}</h1>
+    {% if not user.is_staff %}
+        <a href="{% url 'bookings:room_list' %}" class="btn btn-primary">+ New Booking</a>
+    {% endif %}
+</div>
+
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        <a href="{% url 'bookings:booking_list' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    {% if user.is_staff %}<th>Guest</th>{% endif %}
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Guests</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.pk }}</td>
+                    {% if user.is_staff %}<td>{{ booking.user.username }}</td>{% endif %}
+                    <td>
+                        <a href="{% url 'bookings:room_detail' booking.room.pk %}">
+                            Room {{ booking.room.room_number }} - {{ booking.room.name }}
+                        </a>
+                    </td>
+                    <td>{{ booking.check_in }}</td>
+                    <td>{{ booking.check_out }}</td>
+                    <td>{{ booking.guests }}</td>
+                    <td>INR {{ booking.total_price }}</td>
+                    <td>
+                        <span class="badge {% if booking.status == 'Confirmed' %}bg-success{% elif booking.status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ booking.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'bookings:booking_update' booking.pk %}" class="btn btn-outline-primary">Edit</a>
+                            {% if user.is_staff %}
+                                <a href="{% url 'bookings:booking_status' booking.pk %}" class="btn btn-outline-warning">Status</a>
+                            {% endif %}
+                            <a href="{% url 'bookings:booking_delete' booking.pk %}" class="btn btn-outline-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">No bookings found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include 'includes/pagination.html' %}
+{% endblock %}

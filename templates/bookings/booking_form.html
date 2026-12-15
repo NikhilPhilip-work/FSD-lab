@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Booking | StayEase Hotel{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-2">{{ action }} Booking</h1>
+                <p class="text-muted small mb-3">
+                    Room {{ room.room_number }} - {{ room.name }} ({{ room.room_type }}) &middot;
+                    <strong>INR {{ room.price_per_night }}/night</strong> &middot;
+                    Max {{ room.capacity }} guest(s)
+                </p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                        <a href="{% url 'bookings:room_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Booking | StayEase Hotel{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-danger mb-3">Confirm Booking Deletion</h1>
+                <p>
+                    Are you sure you want to delete <strong>Booking #{{ booking.pk }}</strong> for
+                    <strong>Room {{ booking.room.room_number }} ({{ booking.room.name }})</strong>?
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete Booking</button>
+                    <a href="{% url 'bookings:booking_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

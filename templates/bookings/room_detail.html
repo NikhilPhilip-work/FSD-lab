@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Room {{ room.room_number }} | StayEase Hotel{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <span class="badge bg-primary mb-2">{{ room.room_type }}</span>
+                {% if room.is_available %}
+                    <span class="badge bg-success mb-2">Available</span>
+                {% else %}
+                    <span class="badge bg-secondary mb-2">Unavailable</span>
+                {% endif %}
+                <h1 class="h3 mb-0">Room {{ room.room_number }} - {{ room.name }}</h1>
+            </div>
+            <a href="{% url 'bookings:room_list' %}" class="btn btn-outline-secondary btn-sm">Back to Rooms</a>
+        </div>
+
+        {% if room.images.all %}
+        <div id="roomCarousel" class="carousel slide mb-4 rounded overflow-hidden" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for img in room.images.all %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <img src="{{ img.image.url }}" class="d-block w-100 room-carousel-img" alt="Room {{ room.room_number }} image {{ forloop.counter }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% if room.images.count > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <p class="lead">{{ room.description|default:"No description provided." }}</p>
+
+        <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item"><strong>Price per night:</strong> INR {{ room.price_per_night }}</li>
+            <li class="list-group-item"><strong>Maximum capacity:</strong> {{ room.capacity }} guest(s)</li>
+        </ul>
+
+        <div class="d-flex gap-2">
+            {% if room.is_available and not user.is_staff %}
+                <a href="{% url 'bookings:booking_create' room.pk %}" class="btn btn-primary">Book This Room</a>
+            {% endif %}
+            {% if user.is_staff %}
+                <a href="{% url 'bookings:room_update' room.pk %}" class="btn btn-outline-warning">Edit Room</a>
+                <a href="{% url 'bookings:room_delete' room.pk %}" class="btn btn-outline-danger">Delete Room</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
